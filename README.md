@@ -158,6 +158,17 @@ micro:bit 送出「名稱:數字」一行（MakeCode `藍牙串口 寫入數值`
 
 接線：超音波 P15（trig/echo 同腳）、旋鈕 P1、五鍵按鍵 P2；不需要蜂鳴器，聲音由 micro:bit V2 內建喇叭發出。
 
+### 主題2 網頁積木工坊（第六～八堂，不用 MakeCode）
+
+和主題1 第七、八堂同一套做法：第五堂用「飛行島」擴展（[pxt-kdsense](https://github.com/czpeanut/pxt-kdsense)）寫遙控程式，擴展裡藏著接收端第 2 版；第六～八堂開 `mbcode2.html?l=6|7|8`（加 `&easy=1` 是低年級版積木），按「連接 micro:bit」後 micro:bit 自己重開成接收端，網頁自動連回。
+
+- 接收端第 2 版：感應器一次帶齊（加速度 x y z、揮動、揮一拍、A B 按住、手勢、光線、溫度、音量、超音波 P15、旋鈕 P1、五鍵按鍵 P2、P0～P2 讀寫），網頁要什麼才開什麼頻道；通訊格式寫在 pxt-kdsense 的 README。和主題1 第 1 版相容。
+- `mbrun.js` 用 `MBRun.configure({ need: 2, setup: [...] })` 指定要第 2 版和要開的頻道；收到的資料用 `MBRun.on("data", (k, p) => …)`。
+- 右邊的遊戲用 `?bridge=1` 嵌進來（`mblink.js` 共用），工坊的「傳給遊戲 x = …」就等於 micro:bit 的「藍牙串口 寫入數值」。
+- 聲音由平板發出（「平板音效」積木），micro:bit 連著藍牙時不播聲音。
+- 沒有 micro:bit：畫面下方有假的傾斜、揮動、揮一拍、旋鈕、五鍵按鍵。
+- 第五堂下課前：`check.html?t=2` 檢查接收端是不是第 2 版；`ext.html?t=2` 一鍵複製擴展網址。
+
 ### 主題2 規則實驗室（積木改規則）
 
 四個遊戲的選單都多一張「規則實驗室」卡片（也可以直接開 `space.html#lab` 這類網址）。

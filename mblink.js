@@ -65,6 +65,7 @@ const MB = (() => {
     }
   }
   function send(word) {
+    if (BRIDGE) { window.parent.postMessage({ kd: "toMb", word }, "*"); log(`送出 ${word}#`, "s"); return; }
     if (!rxChar) return;
     const data = new TextEncoder().encode(word + "#");
     sending = sending.then(async () => {
@@ -88,6 +89,13 @@ const MB = (() => {
     }
   }
   function on(fn) { handlers.push(fn); }
+  /* 嵌在網頁積木工坊裡（?bridge=1）：訊息由外面的工坊轉進來，送出的也交給工坊 */
+  const BRIDGE = window.parent !== window && /[?&]bridge=1/.test(location.search);
+  if (BRIDGE) {
+    fake = true;
+    window.addEventListener("message", (e) => { const d = e.data; if (d && d.kd === "fromMb") { lastRx = performance.now(); receive(String(d.text)); } });
+    document.documentElement.classList.add("bridged");
+  }
   function live() { return lastRx > 0 && performance.now() - lastRx < 2500; }
   function connected() { return !!rxChar; }
   /* 連上 micro:bit 才能開始遊戲（網址加 ?test=1 可以跳過，給老師示範和自動測試用） */
@@ -109,7 +117,7 @@ const MB = (() => {
       d.innerHTML = "<b>第一步：先連接 micro:bit</b><span>按這裡（或右上角「連接 micro:bit」），連上之後才能開始遊戲</span>";
       d.addEventListener("click", connect); const h = card.querySelector(".sub") || card.firstChild; card.insertBefore(d, h ? h.nextSibling : null); d.hidden = ready(); }
   });
-  return { connect, send, on, live, connected, ready, gate, log, inject };
+  return { connect, send, on, live, connected, ready, gate, log, inject, bridge: BRIDGE };
 })();
 
 /* 共用音效（Web Audio） */

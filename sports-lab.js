@@ -65,6 +65,14 @@ const LAB = RuleLab.create({
     dist() { return S.dist; },
     timing() { return S.timing; },
   },
+  basic: (x) => {
+    const B = x.B;
+    return [
+      x.H("rl_start", {}, [B("sg_game", { G: "bowl" }), B("sg_pins", { N: "10" }), x.set("第幾球", x.num(0)), x.say("揮一下丟球，一共 5 球")]),
+      x.H("sg_bowl", {}, [x.change("第幾球", 1), x.scoreV(B("sg_down")), x.send("good"),
+        x.ifThen(x.cmp(x.vget("第幾球"), "GTE", x.num(5)), [x.win("5 球打完了！")])]),
+    ];
+  },
   templates: (x) => {
     const B = x.B;
     const game = (gm) => B("sg_game", { G: gm });

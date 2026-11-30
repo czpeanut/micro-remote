@@ -66,6 +66,14 @@ const LAB = RuleLab.create({
     barNo() { return Math.min(BARS, Math.floor(S.pos / 4) + 1); },
     tilt() { return Math.round(S.tilt * 100); },
   },
+  basic: (x) => {
+    const B = x.B, N = x.N;
+    return [
+      x.H("rl_start", {}, [B("ms_target", {}, { N: N(100) }), x.say("跟著每分鐘 100 拍指揮")]),
+      x.H("ms_beat", {}, [x.ifThen(x.cmp(B("ms_diff"), "LT", x.num(15)), [x.score(1)])]),
+      x.H("ms_songend", {}, [x.send("end"), B("ms_fw", {}, { N: N(5) }), x.win("演奏完畢！")]),
+    ];
+  },
   templates: (x) => {
     const B = x.B, N = x.N;
     const tgt = (n) => B("ms_target", {}, { N: N(n) }), light = (l) => B("ms_light", { L: l }), vol = (sc, v) => B("ms_vol", { SEC: sc, V: v });

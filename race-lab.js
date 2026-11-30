@@ -104,6 +104,14 @@ const LAB = RuleLab.create({
     knob() { return Math.round(S.knob); },
     count(kind) { return S.items.reduce((n, it) => n + (it.kind === kind && !it.dead ? 1 : 0), 0); },
   },
+  basic: (x) => {
+    const B = x.B, N = x.N;
+    return [
+      x.H("rl_start", {}, [B("rc_track", { T: "0" }), B("rc_place", { KIND: "coin", WHERE: "random" }, { N: N(10) }), x.say("跑兩圈，順便吃金幣！")]),
+      x.H("rc_item", { KIND: "coin" }, [x.score(1), x.sound("ding"), B("rc_remove_it")]),
+      x.H("rc_lap", {}, [x.send("lap"), x.ifThen(x.cmp(B("rc_laps"), "GTE", x.num(2)), [x.send("end"), x.win("完賽！")])]),
+    ];
+  },
   templates: (x) => {
     const B = x.B, N = x.N;
     const place = (n, k, w) => B("rc_place", { KIND: k, WHERE: w || "random" }, { N: N(n) });

@@ -54,6 +54,14 @@ const LAB = RuleLab.create({
     spd() { return Math.round(S.speed); },
     count(kind) { return ITEMS.filter((it) => it.kind === kind && !it.dead).length; },
   },
+  basic: (x) => {
+    const B = x.B, N = x.N;
+    return [
+      x.H("rl_start", {}, [B("fl_spawn", { KIND: "star", WHERE: "land" }, { N: N(10) }), x.say("收集 10 顆星星！")]),
+      x.H("fl_star", {}, [x.score(1), x.sound("ding"), x.send("star"), B("fl_remove_it")]),
+      x.H("rl_score", { N: 10 }, [x.send("end"), x.win("收集 10 顆星星！")]),
+    ];
+  },
   templates: (x) => {
     const B = x.B, N = x.N;
     const spawn = (n, k, w) => B("fl_spawn", { KIND: k, WHERE: w || "land" }, { N: N(n) });

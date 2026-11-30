@@ -90,3 +90,4 @@
 .pulse { animation: kdpulse .6s ease 2; outline: 4px solid #ff6f6f; }
 body:not(.mb-on) #menu .mode:not(.rl-card) { opacity: .55; }
 .bridged #connectBtn, .bridged #pairNote, .bridged .pairnote { display: none !important; }
+.bridged .hud .chip .status { display: none; }

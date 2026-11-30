@@ -17,8 +17,8 @@
 </head>
 <body>
   <div class="box">
-    <h1>第六堂下課前：檢查接收端</h1>
-    <p>按下面的按鈕，選你的 micro:bit。<br>這個檢查只會問一下，<b>不會改掉</b>你第六堂寫的程式。</p>
+    <h1 id="h">第六堂下課前：檢查接收端</h1>
+    <p>按下面的按鈕，選你的 micro:bit。<br>這個檢查只會問一下，<b>不會改掉</b>你<span id="ln">第六堂</span>寫的程式。</p>
     <button id="go">檢查我的 micro:bit</button>
     <div id="res"></div>
     <p id="next" style="margin-top:14px"></p>
@@ -26,12 +26,17 @@
   <script src="mbrun.js"></script>
   <script>
     const res = document.getElementById("res"), next = document.getElementById("next");
+    // 主題2（check.html?t=2）：第五堂下課前檢查，接收端要第 2 版（飛行島擴展）
+    const T2 = /[?&]t=2/.test(location.search);
+    const TXT = T2 ? { h: "第五堂下課前：檢查接收端", ln: "第五堂", ok: "第六～八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開第五堂的飛行島專案（要加飛行島擴展）重新下載一次；或請老師幫忙。" }
+      : { h: "第六堂下課前：檢查接收端", ln: "第六堂", ok: "第七、八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開老師給的「第六課 起始專案」重新寫一次並下載；或請老師幫忙。" };
+    document.getElementById("h").textContent = TXT.h; document.getElementById("ln").textContent = TXT.ln; document.title = TXT.h;
+    if (T2) MBRun.configure({ need: 2, oldNote: "這片 micro:bit 裡沒有接收端", tooOld: "接收端是舊版（主題1 深海探險），不能上主題2", checkOk: "有接收端第 2 版，可以上第六～八堂" });
     document.getElementById("go").onclick = () => MBRun.connect({ checkOnly: true });
     MBRun.on("state", (s, note, name) => {
       res.className = s === "checked" ? "ok" : s === "old" ? "bad" : s === "off" ? "" : "wait";
       res.textContent = s === "checked" ? "通過：" + note : note || "";
-      next.innerHTML = s === "checked" ? `${name || ""}　第七、八堂直接用這片 micro:bit 就好，不用再下載。`
-        : s === "old" ? "請打開老師給的「第六課 起始專案」重新寫一次並下載；或請老師幫忙。" : "";
+      next.innerHTML = s === "checked" ? `${name || ""}　${TXT.ok}` : s === "old" ? TXT.bad : "";
     });
   </script>
 </body>

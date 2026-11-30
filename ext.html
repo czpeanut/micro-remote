@@ -33,10 +33,18 @@
   <ol>
     <li>按上面的<b>橘色按鈕</b>，出現「已複製」</li>
     <li>回到 <b>micro:bit App</b>，按「擴展」</li>
-    <li><b>長按搜尋框 → 貼上</b>，點 deepsea 卡片</li>
+    <li><b>長按搜尋框 → 貼上</b>，點 <span id="card">deepsea</span> 卡片</li>
   </ol>
   <script>
-    const EXT = "https://github.com/czpeanut/pxt-deepsea";
+    // ext.html 是主題1 深海探險；ext.html?t=2 是主題2 第五堂飛行島（含接收端）；?t=2a 是主題2 第一～四堂低年級
+    const KIND = new URLSearchParams(location.search).get("t");
+    const PACK = KIND === "2" ? { url: "https://github.com/czpeanut/pxt-kdsense", tag: "主題2 第五堂 飛行島", card: "飛行島" }
+      : KIND === "2a" ? { url: "https://github.com/czpeanut/pxt-kdsound", tag: "主題2 聲音與感應", card: "聲音與感應" }
+      : { url: "https://github.com/czpeanut/pxt-deepsea", tag: "主題1 深海探險", card: "deepsea" };
+    const EXT = PACK.url;
+    document.querySelector(".tag").textContent = PACK.tag;
+    document.querySelectorAll(".copy span, #url").forEach((el) => (el.textContent = EXT));
+    document.getElementById("card").textContent = PACK.card;
     async function copyExt() {
       try { await navigator.clipboard.writeText(EXT); return true; } catch (e) {}
       const ta = document.createElement("textarea"); ta.value = EXT; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";

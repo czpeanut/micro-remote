@@ -182,8 +182,7 @@
   const on = (w, y, inner) => `<block type="g_on" x="20" y="${y}"><field name="W">${w}</field><statement name="DO">${inner}</statement></block>`;
   const send = (k, valBlock, next) => `<block type="g_send"><field name="K">${k}</field><value name="V">${nv(0)}${valBlock}</value>${next ? `<next>${next}</next>` : ""}</block>`;
   const pause = (ms) => `<block type="mb_pause"><value name="MS">${nv(ms)}</value></block>`;
-  const keyIf = (k) => `<block type="s_key"><field name="K">${k}</field></block>`;
-  const ANSWERS = {
+    const ANSWERS = {
     6: EASY
       ? X(`<block type="mb_start" x="20" y="20"><statement name="DO"><block type="e6_aim"><next><block type="e6_swing"></block></next></block></statement></block>
         ${on("good", 200, icon("Happy", fx("cheer")))}${on("miss", 340, icon("Sad", fx("oops")))}`)
@@ -193,14 +192,8 @@
     7: EASY
       ? X(`<block type="mb_start" x="20" y="20"><statement name="DO"><block type="e7_wheel"><next><block type="e7_pedal"></block></next></block></statement></block>
         ${on("go", 200, `<block type="mb_arrow"><field name="A">North</field></block>`)}${on("lap", 320, icon("Yes", fx("ding")))}${on("end", 460, icon("Happy", fx("cheer")))}`)
-      : X(`<block type="mb_forever" x="20" y="20"><statement name="DO">${send("k", `<block type="s_knob"></block>`,
-          `<block type="controls_if"><mutation elseif="2" else="1"></mutation>
-            <value name="IF0">${keyIf(1)}</value><statement name="DO0">${send("b", nv(1).replace("shadow", "block").replace("shadow", "block"))}</statement>
-            <value name="IF1">${keyIf(2)}</value><statement name="DO1">${send("b", `<block type="math_number"><field name="NUM">2</field></block>`)}</statement>
-            <value name="IF2">${keyIf(3)}</value><statement name="DO2">${send("b", `<block type="math_number"><field name="NUM">3</field></block>`)}</statement>
-            <statement name="ELSE">${send("b", `<block type="math_number"><field name="NUM">0</field></block>`)}</statement>
-            <next>${pause(100)}</next></block>`)}</statement></block>
-        ${on("go", 520, `<block type="mb_arrow"><field name="A">North</field></block>`)}${on("lap", 640, icon("Yes", fx("ding")))}${on("end", 780, icon("Happy", fx("cheer")))}`),
+      : X(`<block type="mb_forever" x="20" y="20"><statement name="DO">${send("k", `<block type="s_knob"></block>`, send("b", `<block type="s_keynum"></block>`, pause(100)))}</statement></block>
+        ${on("go", 260, `<block type="mb_arrow"><field name="A">North</field></block>`)}${on("lap", 380, icon("Yes", fx("ding")))}${on("end", 520, icon("Happy", fx("cheer")))}`),
     8: EASY
       ? X(`<block type="mb_start" x="20" y="20"><statement name="DO"><block type="e8_beat"><next><block type="e8_tilt"></block></next></block></statement></block>
         ${on("bar", 200, icon("EighthNote", fx("drum")))}${on("end", 340, icon("Happy", fx("cheer")))}`)

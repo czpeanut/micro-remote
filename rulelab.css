@@ -1,4 +1,6 @@
 /* rulelab.css — 主題2 遊戲的規則積木編輯畫面（配合 rulelab.js） */
+/* 遊戲上方的列（連接、規則實驗室）要在選單之上，選單開著也按得到 */
+.hud { z-index: 25; }
 #rlEditor { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #fff; }
 #rlEditor[hidden] { display: none !important; }
 #rlEditor .bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
@@ -41,3 +43,21 @@ body.rl-run .rl-stats { display: flex; }
 /* 選單裡的「規則實驗室」卡片 */
 .mode.rl-card { border-style: dashed; }
 .mode.rl-card .tag { background: #8a5cf6; }
+
+/* ---------- 並排模式（像 MakeCode Arcade：左邊遊戲、右邊積木） ---------- */
+:root { --rl-simw: 42vw; }
+body.rl-split #rlEditor { left: var(--rl-simw); border-left: 4px solid #2b1d14; }
+body.rl-split #rlEditor .tip { display: none; }
+#rlSim { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rl-simw); z-index: 41; background: #0b1622; }
+#rlSim[hidden] { display: none !important; }
+#rlFrame { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 58px); border: 0; display: block; }
+.rl-sim-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 10px; background: #2b1d14; }
+.rl-sim-bar .rl-live { flex: 1; font-size: 12px; color: #d8cfbd; }
+.rl-sim-bar .btn { padding: 7px 12px; font-size: 13px; }
+.rl-sim-cover { position: absolute; inset: 0 0 58px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px;
+  background: rgba(11,22,34,.88); color: #fff; font-size: 14px; line-height: 1.6; z-index: 2; }
+.rl-sim-cover b { font-size: 22px; }
+.rl-sim-cover[hidden] { display: none; }
+html.rl-child #rlEnter, html.rl-child .rl-back, html.rl-child #connectBtn, html.rl-child #pairNote { display: none !important; }
+@media (max-width: 899px) { body.rl-split #rlEditor { left: 0; } #rlSim { display: none !important; } }
+html.rl-child .hud .chip .status, html.bridged .hud .chip .status { display: none; }

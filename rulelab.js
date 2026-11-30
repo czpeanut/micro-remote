@@ -129,9 +129,17 @@
    *  cfg.tip       編輯畫面右上角說明 HTML
    *  cfg.onPlay()  開始用規則玩：遊戲重設並進入 lab 模式
    *  cfg.onStop()  離開 lab 模式（停止遊戲）
+   *  cfg.basic(X)  「新的」載入的基本規則（遊戲能直接玩），回傳 [X.H(...)]
+   *
+   *  並排模式（像 MakeCode Arcade）：畫面寬 900 以上，右邊積木、左邊用 iframe 開同一個遊戲
+   *  （?bridge=1&rlchild=1），規則改了就把程式送過去重新開始；藍牙留在外面這一頁，訊息轉進轉出。
    * ===================================================================== */
   function create(cfg) {
     const STORE = "rulelab." + cfg.id + ".v1";
+    const CHILD = /[?&]rlchild=1/.test(location.search);          // 並排模式左邊的遊戲
+    const BRIDGED = !!(window.MB && MB.bridge) && !CHILD;            // 嵌在網頁積木工坊裡：不開規則實驗室
+    const split = { on: false, frame: null, ready: false, sent: "", t: 0 };
+    const canSplit = () => innerWidth >= 900 && !CHILD;
     const R = { ws: null, G: null, H: [], running: false, score: 0, left: 0, timeOn: false, lives: 0, livesOn: false, stats: new Map(),
       mb: {}, title: cfg.title, depth: 0, errT: 0, ready: false, templates: [] };
     const api = Object.assign({
@@ -175,6 +183,7 @@
           <span class="grow"></span>
           <span class="dot" id="rlDot"></span><span class="status" id="rlStatus">未連接</span>
           <button class="btn" id="rlConnect">連接 micro:bit</button>
+          <button class="btn ghost" id="rlSplit" title="左邊遊戲、右邊積木，改了規則馬上重新開始">並排模式</button>
           <button class="btn ghost" id="rlMenu">回到選單</button>
           <button class="btn primary" id="rlPlay">開始遊戲</button>
         </div>
@@ -184,6 +193,11 @@
           <div class="rl-loading" id="rlLoading">積木載入中…</div>
         </div>`;
       document.body.appendChild(ed);
+      const sp = document.createElement("section"); sp.id = "rlSim"; sp.hidden = true;
+      sp.innerHTML = `<iframe id="rlFrame" title="遊戲" allow="bluetooth"></iframe>
+        <div class="rl-sim-cover" id="rlSimCover"><b>先連接 micro:bit</b><span>按右上角「連接 micro:bit」，連上之後左邊的遊戲就照你的規則開始</span></div>
+        <div class="rl-sim-bar"><span class="rl-live">改了積木，遊戲會自動重新開始</span><button class="btn primary" id="rlRestart">重新開始</button><button class="btn" id="rlBig">放大遊戲</button></div>`;
+      document.body.appendChild(sp);
       const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "rlEnd"; ov.hidden = true;
       ov.innerHTML = `<div class="card result"><h1 id="rlEndTitle">遊戲結束</h1><p class="sub" id="rlEndText"></p><div class="big" id="rlEndScore">0</div>
         <div class="row"><button class="btn primary" id="rlAgain">再玩一次</button><button class="btn" id="rlEdit">回到規則編輯</button></div></div>`;
@@ -197,11 +211,15 @@
 
       $("rlTipX").onclick = () => ($("rlTip").hidden = true);
       $("rlMenu").onclick = () => { closeEditor(); cfg.onMenu && cfg.onMenu(); };
-      $("rlPlay").onclick = () => play();
+      $("rlPlay").onclick = () => (split.on ? sendRun(true) : play());
+      $("rlSplit").onclick = () => setSplit(!split.on, true);
+      $("rlRestart").onclick = () => sendRun(true);
+      $("rlBig").onclick = () => { setSplit(false, false); play(); };
       $("rlAgain").onclick = () => play();
       $("rlEdit").onclick = () => openEditor();
       $("rlBack").onclick = () => openEditor();
       $("rlConnect").onclick = () => { if (window.MB) MB.connect(); };
+      if (CHILD) { $("rlEdit").hidden = true; }
       $("rlNew").onclick = () => loadTemplate("free");
       $("rlOpen").onclick = () => $("rlFile").click();
       $("rlSave").onclick = () => {
@@ -219,6 +237,7 @@
         const on = window.MB && MB.connected && MB.connected();
         $("rlDot").className = "dot" + (on ? " on" : ""); $("rlStatus").textContent = on ? "已連接" : "未連接";
         $("rlConnect").textContent = on ? "中斷連接" : "連接 micro:bit";
+        if (split.on) { const ok = !window.MB || MB.ready(); $("rlSimCover").hidden = ok; if (ok && split.ready && !split.sent) sendRun(); }
       }, 700);
     }
     function info(t, bad) {
@@ -301,9 +320,17 @@
       });
       R.ws.scroll(0, 0);
     }
+    // 「當遊戲開始」自己一欄（往下加積木不會壓到別的），其他事件排在右邊
+    function arrangeStartAlone() {
+      const tops = R.ws.getTopBlocks(true), st = tops.find((b) => b.type === "rl_start"); if (!st) { arrange(); return; }
+      const mv = (b, x, y) => { const xy = b.getRelativeToSurfaceXY(); b.moveBy(x - xy.x, y - xy.y); };
+      mv(st, 30, 30); let y = 30; const x = 30 + Math.max(st.getHeightWidth().width, 300) + 40;
+      for (const b of tops) if (b !== st) { mv(b, x, y); y += b.getHeightWidth().height + 36; }
+      R.ws.scroll(0, 0);
+    }
     function loadTemplate(id) {
       const t = R.templates.find((x) => x.id === id); if (!t) return;
-      R.ws.clear(); Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(t.xml), R.ws); arrange();
+      R.ws.clear(); Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(t.xml), R.ws); if (t.startAlone) arrangeStartAlone(); else arrange();
       R.title = t.name.split("｜").pop(); saveLocal(); info(`已載入：${t.name}（Ctrl+Z 可以復原）`);
     }
     async function initEditor() {
@@ -311,7 +338,8 @@
       await loadBlockly();
       Blockly.common.defineBlocksWithJsonArray([...COMMON, ...(cfg.blocks || [])]);
       R.G = javascript.javascriptGenerator; defineGens();
-      R.templates = [...(cfg.templates ? cfg.templates(X) : []), { id: "free", name: "自由創作", xml: X.xml([X.H("rl_start", {}, [X.say("出發！")])]) }];
+      R.templates = [...(cfg.templates ? cfg.templates(X) : []),
+        { id: "free", name: "基本規則（新的）", xml: X.xml(cfg.basic ? cfg.basic(X) : [X.H("rl_start", {}, [X.say("出發！")])]), startAlone: true }];
       R.ws = Blockly.inject("rlBlockly", {
         toolbox: toolbox(), renderer: "zelos", trashcan: true, sounds: false, media: "vendor/blockly/media/",
         zoom: { controls: true, wheel: true, startScale: 0.72, maxScale: 1.6, minScale: 0.35 },
@@ -319,7 +347,7 @@
         move: { scrollbars: true, drag: true, wheel: false },
       });
       R.ws.addChangeListener(Blockly.Events.disableOrphans);
-      let t = 0; R.ws.addChangeListener((e) => { if (e.isUiEvent) return; clearTimeout(t); t = setTimeout(saveLocal, 400); });
+      let t = 0; R.ws.addChangeListener((e) => { if (e.isUiEvent) return; clearTimeout(t); t = setTimeout(saveLocal, 400); liveRestart(); });
       const sel = $("rlTpl");
       sel.innerHTML = `<option value="">範例規則…</option>` + R.templates.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
       sel.onchange = () => { loadTemplate(sel.value); sel.value = ""; };
@@ -330,13 +358,60 @@
       R.ready = true; $("rlLoading").hidden = true;
     }
     async function openEditor() {
+      if (CHILD || BRIDGED) return;
       buildDom(); stop();
       document.querySelectorAll(".overlay").forEach((o) => { if (o.id !== "rlEnd") o.hidden = true; });
       $("rlEnd").hidden = true; $("rlEditor").hidden = false; document.body.classList.add("rl-editing");
       try { await initEditor(); } catch (e) { info("積木載入失敗，請重新整理網頁", true); return; }
+      let pref = null; try { pref = localStorage.getItem("rulelab.split"); } catch (e) {}
+      setSplit(pref !== "0" && canSplit(), false);
       setTimeout(() => Blockly.svgResize(R.ws), 0);
     }
-    function closeEditor() { if ($("rlEditor")) $("rlEditor").hidden = true; document.body.classList.remove("rl-editing"); }
+    /* ---------- 並排模式 ---------- */
+    function setSplit(on, remember) {
+      on = !!on && canSplit();
+      if (remember) { try { localStorage.setItem("rulelab.split", on ? "1" : "0"); } catch (e) {} }
+      split.on = on; document.body.classList.toggle("rl-split", on);
+      $("rlSplit").textContent = on ? "分開模式" : "並排模式";
+      $("rlPlay").textContent = on ? "重新開始" : "開始遊戲";
+      $("rlSim").hidden = !on;
+      if (on) {
+        if (!split.frame) {
+          split.frame = $("rlFrame"); split.ready = false; split.sent = "";
+          const qs = new URLSearchParams(location.search); qs.set("bridge", "1"); qs.set("rlchild", "1");
+          split.frame.src = location.pathname + "?" + qs.toString();
+        } else sendRun(true);
+      } else if (split.frame) { split.frame.src = "about:blank"; split.frame = null; split.ready = false; }
+      setTimeout(() => R.ws && Blockly.svgResize(R.ws), 30);
+    }
+    function sendRun(force) {
+      if (!split.on || !split.frame || !split.ready) return;
+      if (window.MB && !MB.ready()) { $("rlSimCover").hidden = false; return; }
+      let code; try { code = compile(); new Function("api", code); } catch (err) { info(`規則有問題：${err.message || err}`, true); return; }
+      if (!force && code === split.sent) return;
+      split.sent = code; split.frame.contentWindow.postMessage({ kd: "rlrun", code }, "*");
+    }
+    function liveRestart() {
+      if (!split.on) return;
+      clearTimeout(split.t);
+      split.t = setTimeout(() => { if (R.ws.isDragging && R.ws.isDragging()) { liveRestart(); return; } const before = split.sent; sendRun(); if (split.sent !== before && before) toast("規則改好了，重新開始"); }, 700);
+    }
+    window.addEventListener("message", (e) => {
+      const d = e.data; if (!d || typeof d !== "object") return;
+      if (!CHILD) {
+        if (!split.frame || e.source !== split.frame.contentWindow) return;
+        if (d.kd === "rlready") { split.ready = true; split.sent = ""; sendRun(); }
+        else if (d.kd === "toMb" && window.MB) MB.send(String(d.word));     // 遊戲要傳給 micro:bit
+      } else if (d.kd === "rlrun") { runCode(String(d.code)); }
+    });
+    if (window.MB && !CHILD) MB.on((ev) => {   // micro:bit 傳來的，轉給左邊的遊戲
+      if (!split.on || !split.frame) return;
+      split.frame.contentWindow.postMessage({ kd: "fromMb", text: ev.key ? `${ev.key}:${ev.value}\n` : `${ev.word}#` }, "*");
+    });
+    function closeEditor() {
+      if ($("rlEditor")) $("rlEditor").hidden = true; document.body.classList.remove("rl-editing");
+      if (split.on) setSplit(false, false);
+    }
 
     /* ---------- 執行 ---------- */
     function compile() {
@@ -345,14 +420,23 @@
       for (const b of R.ws.getTopBlocks(true)) if (hats.has(b.type) && b.isEnabled()) code += G.blockToCode(b);
       return G.finish(code);
     }
+    let lastCode = null;
     function play() {
+      if (CHILD) { if (lastCode !== null) runCode(lastCode); return; }
       if (window.MB && MB.ready && !MB.ready()) { if ($("rlEditor") && !$("rlEditor").hidden) info("先連接 micro:bit，連上之後才能開始遊戲", true); else MB.gate(() => {})(); return; }
-      if (window.SFX) SFX.audio();
       let code;
-      try { code = compile(); R.H = []; new Function("api", '"use strict";\n' + code)(api); }
-      catch (err) { openEditor(); info(`規則有問題：${err.message || err}`, true); return; }
+      try { code = compile(); } catch (err) { openEditor(); info(`規則有問題：${err.message || err}`, true); return; }
+      runCode(code);
+    }
+    function runCode(code) {
+      buildDom(); lastCode = code;
+      if (window.SFX) SFX.audio();
+      if (R.running || document.body.classList.contains("rl-run")) stop();
+      document.querySelectorAll(".overlay").forEach((o) => { if (o.id !== "rlEnd") o.hidden = true; });
+      try { R.H = []; new Function("api", '"use strict";\n' + code)(api); }
+      catch (err) { if (CHILD) { showErr(`規則有問題：${err.message || err}`); return; } openEditor(); info(`規則有問題：${err.message || err}`, true); return; }
       Object.assign(R, { running: true, score: 0, left: 0, timeOn: false, lives: 0, livesOn: false, stats: new Map() });
-      closeEditor(); $("rlEnd").hidden = true; $("rlErrs").hidden = true; $("rlBack").hidden = false;
+      closeEditor(); $("rlEnd").hidden = true; $("rlErrs").hidden = true; $("rlBack").hidden = CHILD;
       document.body.classList.add("rl-run"); hud();
       cfg.onPlay();
       if (!R.H.length) toast("還沒有任何事件積木，先拖一個「當遊戲開始」吧");
@@ -430,6 +514,20 @@
       if (ev.key) R.mb[ev.key.toLowerCase()] = ev.value;
       else if (ev.word && R.running) fire("msg", String(ev.word).toLowerCase());
     });
+    // 遊戲畫面右上角也放一個「規則實驗室」按鈕（嵌在工坊或並排左邊時不放）
+    function addEntry() {
+      if (CHILD || BRIDGED) { const c = $("labCard"); if (c) c.hidden = true; return; }
+      const right = document.querySelector(".hud .right"); if (!right || $("rlEnter")) return;
+      const b = document.createElement("button"); b.className = "btn ghost"; b.id = "rlEnter"; b.textContent = "規則實驗室"; b.title = "用積木改遊戲規則";
+      b.onclick = () => { if (cfg.onStop) cfg.onStop(); const m = $("menu"); if (m) m.hidden = true; openEditor(); };
+      right.insertBefore(b, right.firstChild);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addEntry); else addEntry();
+    if (CHILD) {
+      document.documentElement.classList.add("rl-child");
+      const hello = () => window.parent.postMessage({ kd: "rlready" }, "*");
+      if (document.readyState === "complete") setTimeout(hello, 50); else window.addEventListener("load", () => setTimeout(hello, 50));
+    }
     return {
       open: openEditor, stop, play, tick, fire, fireIf, has, toast, api,
       get running() { return R.running; },

@@ -15,7 +15,11 @@ window.ArcStore = (function () {
   async function remote(req) {
     try {
       const r = await fetch(API, { method: "POST", body: JSON.stringify(req) });   // text/plain，不會觸發 CORS 預檢
-      return await r.json();
+      const j = await r.json();
+      if (j && !j.ok && j.err === "沒有這個課程") {
+        j.err = "雲端存檔尚未開啟此新課程（請老師重新部署新版 apps-script.gs），目前請先使用訪客試玩或本機草稿。";
+      }
+      return j;
     } catch (e) { return { ok: false, err: "連不上存檔伺服器，請檢查網路" }; }
   }
   async function local(req) {
@@ -41,7 +45,7 @@ window.ArcStore = (function () {
   }
   const send = (req) => (API ? remote(req) : local(req));
   function check(course, sid, pw) {
-    if (!/^(low|mid|high)$/.test(course)) return "沒有這個課程";
+    if (!/^[a-z][a-z0-9_-]{1,19}$/.test(course)) return "沒有這個課程";
     if (!sid) return "請輸入學號";
     if (sid.length > 30) return "學號太長了";
     if (!/^\d{4}$/.test(pw)) return "密碼是 4 位數字";

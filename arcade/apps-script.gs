@@ -40,7 +40,7 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: '格式錯誤' }); }
   const course = String(req.course || '').trim(), sid = String(req.sid || '').trim(), pw = String(req.pw || '');
-  if (!/^(low|mid|high)$/.test(course)) return out_({ ok: false, err: '沒有這個課程' });
+  if (!/^[a-z][a-z0-9_-]{1,19}$/.test(course)) return out_({ ok: false, err: '沒有這個課程' });
   if (!sid || sid.length > 30) return out_({ ok: false, err: '請輸入學號' });
   if (!/^\d{4}$/.test(pw)) return out_({ ok: false, err: '密碼是 4 位數字' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);

@@ -194,6 +194,7 @@
       <nav class="main" aria-label="主選單">
         <a href="#t1">主題1 深海探險隊</a>
         <a href="#t2">主題2 聲音與感應</a>
+        <a href="#arc">Arcade 遊戲工坊</a>
         <a href="#ta">主題A 機械手臂</a>
         <a href="#steps">實驗步驟</a>
         <a href="#help">故障排除</a>
@@ -213,7 +214,7 @@
         <div class="text">
           <div class="tags mono"><span>LAB No.01</span><span>MakeCode × micro:bit</span></div>
           <h1>寫程式、<br>做遙控、<br><mark>玩實驗！</mark></h1>
-          <p class="lead">歡迎來到酷丁狐的實驗室。在 MakeCode 拼好程式、下載到 micro:bit，再回到這裡：依照主題找到這一堂課：深海探險隊用手機和電腦開潛艇、找寶藏，機械手臂用手機遙控手臂和吊車，聲音與感應做樂器、玩體感遊戲。每一堂要用的網頁都在這一頁。</p>
+          <p class="lead">歡迎來到酷丁狐的實驗室。在 MakeCode 拼好程式、下載到 micro:bit，再回到這裡：依照主題找到這一堂課：深海探險隊用手機和電腦開潛艇、找寶藏，機械手臂用手機遙控手臂和吊車，聲音與感應做樂器、玩體感遊戲，Arcade 遊戲工坊用積木做自己的電玩。每一堂要用的網頁都在這一頁。</p>
           <div class="ctas">
             <button class="kd-install-btn" type="button" data-kd-install><img src="icon-192.png" alt="">加到主畫面</button>
             <a class="btn orange" href="#t1">
@@ -222,6 +223,9 @@
             <a class="btn" href="#t2">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg>
               主題2 聲音與感應</a>
+            <a class="btn" href="#arc">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg>
+              Arcade 遊戲工坊</a>
             <a class="btn" href="#ta">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg>
               主題A 機械手臂</a>
@@ -413,6 +417,70 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section class="band dark" id="arc" style="border-top:4px solid #00f0ff">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="topic mono">ARCADE 系列 / GAME STUDIO</span><h2>酷丁狐遊戲工坊</h2><p>仿 MakeCode Arcade 的積木遊戲工坊：左邊拼積木，右邊馬上玩。兩套八堂課，每一堂接著上一堂的作品繼續做。學生用學號和 4 位數密碼登入，作品會存起來，家長也能用同一組學號看積木、試玩遊戲。電腦或平板用 Chrome 都可以，不用 micro:bit。</p></div>
+          <span class="mono">2 THEMES × 8 LESSONS</span>
+        </div>
+        <div class="toolgrid two">
+          <article class="tool">
+            <div class="shot" style="background-image:url('assets/shot-arc-star.webp')"><span class="mono">2–4 年級</span></div>
+            <div class="body">
+              <span class="lessons mono">主題 I・8 堂</span>
+              <h3>星際守護隊</h3>
+              <p>縱向捲軸太空射擊：駕駛狐狸星艦、升級三向雷射、放出超新星炸彈，最後擊落兩階段狂暴的暗影母艦。</p>
+              <div class="chips"><span>角色與座標</span><span>碰撞與分數</span><span>函式</span></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn mustard small" href="arcade/index.html">進入遊戲工坊</a><a class="btn small" href="arcade/studio.html?c=star1">訪客試玩第一堂</a></div>
+            </div>
+          </article>
+          <article class="tool">
+            <div class="shot" style="background-image:url('assets/shot-arc-quest.webp')"><span class="mono">4–6 年級</span></div>
+            <div class="body">
+              <span class="lessons mono">主題 II・8 堂</span>
+              <h3>酷丁狐地城傳說</h3>
+              <p>俯視角動作 RPG：村莊、翡翠迷宮、熔岩王座廳三張地圖，NPC 對話委託、四向火球、會追擊的怪物、鑰匙機關門，最後和史萊姆王決戰。</p>
+              <div class="chips"><span>地圖與動畫</span><span>追擊 AI</span><span>機關與關卡</span></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn mustard small" href="arcade/index.html">進入遊戲工坊</a><a class="btn small" href="arcade/studio.html?c=quest1">訪客試玩第一堂</a></div>
+            </div>
+          </article>
+        </div>
+        <h3 class="sub-h">單元對照：星際守護隊</h3>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th style="width:90px">單元</th><th style="width:190px">名稱</th><th>這一堂做什麼</th><th style="width:220px">網頁</th></tr></thead>
+            <tbody>
+              <tr><td class="code">I-01</td><td class="name">星艦啟航</td><td>建立星空背景與狐狸星艦，測試四向推進器控制。</td><td class="tools"><a href="arcade/studio.html?c=star1">開始做</a><a href="arcade/studio.html?c=star1&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-02</td><td class="name">雷射試射</td><td>按 A 鍵發射雷射打碎掉落隕石，打中一顆就加 1 分。</td><td class="tools"><a href="arcade/studio.html?c=star2">開始做</a><a href="arcade/studio.html?c=star2&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-03</td><td class="name">護盾告警</td><td>加入 3 格護盾生命、受傷無敵閃爍，以及愛心補給包。</td><td class="tools"><a href="arcade/studio.html?c=star3">開始做</a><a href="arcade/studio.html?c=star3&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-04</td><td class="name">敵艦來襲</td><td>太空海盜出動！「巡邏幽浮」斜飛反彈，「追蹤無人機」緊追不放。</td><td class="tools"><a href="arcade/studio.html?c=star4">開始做</a><a href="arcade/studio.html?c=star4&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-05</td><td class="name">武器升級</td><td>收集能量核心升級雷射砲：單發 → 強化雙管 → 三向散射！</td><td class="tools"><a href="arcade/studio.html?c=star5">開始做</a><a href="arcade/studio.html?c=star5&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-06</td><td class="name">必殺炸彈</td><td>會開槍的海盜砲艇進場！危機時刻按 B 鍵施放超新星炸彈清光全場。</td><td class="tools"><a href="arcade/studio.html?c=star6">開始做</a><a href="arcade/studio.html?c=star6&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-07</td><td class="name">波次與母艦現身</td><td>用函式整理受傷程式；得分達到 20 分時，暗影母艦震撼登場！</td><td class="tools"><a href="arcade/studio.html?c=star7">開始做</a><a href="arcade/studio.html?c=star7&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">I-08</td><td class="name">決戰暗影母艦</td><td>母艦半血後進入赤紅狂暴五向彈幕模式！擊敗母艦拯救魔法星球！</td><td class="tools"><a href="arcade/studio.html?c=star8">開始做</a><a href="arcade/studio.html?c=star8&amp;answer=1">參考解答</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="sub-h">單元對照：酷丁狐地城傳說</h3>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th style="width:90px">單元</th><th style="width:190px">名稱</th><th>這一堂做什麼</th><th style="width:220px">網頁</th></tr></thead>
+            <tbody>
+              <tr><td class="code">II-01</td><td class="name">勇者踏出村莊</td><td>載入陽光村莊地圖，讓酷丁狐依按鍵方向播放四向走路動畫並記錄朝向。</td><td class="tools"><a href="arcade/studio.html?c=quest1">開始做</a><a href="arcade/studio.html?c=quest1&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-02</td><td class="name">村長委託與村莊寶物</td><td>和村長按 B 鍵對話接任務、開寶箱拿金幣法杖，並去泉水回滿體力。</td><td class="tools"><a href="arcade/studio.html?c=quest2">開始做</a><a href="arcade/studio.html?c=quest2&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-03</td><td class="name">四向火球與劍氣</td><td>依朝向發射四方向火球並撞牆消失，擊倒東側練功場的練習木人！</td><td class="tools"><a href="arcade/studio.html?c=quest3">開始做</a><a href="arcade/studio.html?c=quest3&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-04</td><td class="name">闖入翡翠迷宮</td><td>整理載入村莊與載入迷宮函式，走進東北傳送陣進入迷宮搶寶石！</td><td class="tools"><a href="arcade/studio.html?c=quest4">開始做</a><a href="arcade/studio.html?c=quest4&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-05</td><td class="name">怪物的警戒智慧</td><td>怪物加入 64 像素警戒追擊與巡邏 AI！打敗怪物機率掉藥水，小心尖刺！</td><td class="tools"><a href="arcade/studio.html?c=quest5">開始做</a><a href="arcade/studio.html?c=quest5&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-06</td><td class="name">密室鑰匙與機關門</td><td>潛入西北密室拿黃金鑰匙解鎖整排鐵門，也能隨時從返程光陣回村莊補血！</td><td class="tools"><a href="arcade/studio.html?c=quest6">開始做</a><a href="arcade/studio.html?c=quest6&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-07</td><td class="name">踏入熔岩王座廳</td><td>打開鐵門踏進魔王傳送陣！迎接會追擊並四向噴毒液的 30 血史萊姆王！</td><td class="tools"><a href="arcade/studio.html?c=quest7">開始做</a><a href="arcade/studio.html?c=quest7&amp;answer=1">參考解答</a></td></tr>
+              <tr><td class="code">II-08</td><td class="name">王者決戰與星光皇冠</td><td>魔王半血狂暴八向噴毒＋召喚小怪！打敗牠後親手拾取星光皇冠迎接大結局！</td><td class="tools"><a href="arcade/studio.html?c=quest8">開始做</a><a href="arcade/studio.html?c=quest8&amp;answer=1">參考解答</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mono" style="opacity:.75;font-size:13px;margin-top:12px">「開始做」是訪客模式，作品只存在這台機器；要存到雲端請從「進入遊戲工坊」用學號登入。</p>
       </div>
     </section>
 

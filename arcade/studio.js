@@ -7,6 +7,8 @@
   const $ = (id) => document.getElementById(id);
   const P = new URLSearchParams(location.search);
   const GAME = window.ARC_GAMES[P.get("c")] || window.ARC_GAMES.low;
+  const COURSE = GAME.courseId && (window.ARC_COURSES || []).find((c) => c.id === GAME.courseId);
+  const TEACHER = P.get("answer") === "1" || P.get("teacher") === "1";
   const E = window.ArcEngine, ST = window.ArcStore;
   let ses = ST.session();
   if (ses && ses.course !== GAME.id) ses = null;
@@ -15,9 +17,9 @@
   const DRAFT = (STUDENT ? ses.sid : "guest") + "." + GAME.id;
   let ws = null, dirty = false, lastSaved = "", running = false, saveT = 0, runT = 0;
 
-  document.title = GAME.name + "｜酷丁狐遊戲工坊";
-  $("gName").textContent = GAME.name;
-  $("gGrade").textContent = GAME.grade + "・寒訓";
+  document.title = (GAME.fullName || GAME.name) + "｜酷丁狐遊戲工坊";
+  $("gName").textContent = GAME.courseId ? GAME.shortName : GAME.name;
+  $("gGrade").textContent = GAME.courseId ? (COURSE.title + "・" + GAME.grade) : (GAME.grade + "・寒訓");
   $("hint").innerHTML = GAME.desc + "<br>鍵盤：<kbd>方向鍵</kbd> 移動　<kbd>空白鍵</kbd> = A　<kbd>X</kbd> = B　（這個遊戲：" + GAME.keys + "）";
 
   const status = (t, cls) => { const s = $("status"); s.textContent = t || ""; s.className = "status " + (cls || ""); };
@@ -46,7 +48,7 @@
   ws = Blockly.inject("blockly", {
     toolbox: VIEW ? null : GAME.toolbox, readOnly: VIEW, renderer: "zelos", trashcan: !VIEW, sounds: false, media: "../vendor/blockly/media/",
     zoom: { controls: true, wheel: true, startScale: 0.72, maxScale: 1.6, minScale: 0.3 },
-    grid: VIEW ? undefined : { spacing: 28, length: 2, colour: "#d9e2ea", snap: true },
+    grid: VIEW ? undefined : { spacing: 28, length: 2, colour: "#1e365c", snap: true },
     move: { scrollbars: true, drag: true, wheel: false },
   });
   if (!VIEW) ws.addChangeListener(Blockly.Events.disableOrphans);
@@ -74,15 +76,109 @@
       y += sz.height + 30; colW = Math.max(colW, sz.width);
     });
   }
-  let initial = null;
-  if (P.get("answer") === "1") initial = GAME.answer;
+  let initial = null, shouldArrange = false;
+  if (P.get("answer") === "1") { initial = GAME.answer; shouldArrange = true; }
   else if (ses && ses.data) initial = ses.data;
   else if (STUDENT || !VIEW) initial = ST.draft.get(DRAFT);
-  if (!initial || !load(initial)) load(window.ARC_GAMES.start);
-  else if (P.get("answer") === "1") arrange();
+  if (!initial || !load(initial)) {
+    load(GAME.starter || window.ARC_GAMES.start);
+    shouldArrange = true;
+  }
+  if (shouldArrange) arrange();
   lastSaved = STUDENT && ses.data ? ses.data : "";
   if (VIEW) { setTimeout(() => { ws.zoomToFit && ws.zoomToFit(); }, 50); }
   else ws.scroll(0, 0);
+
+  function loadStarter() {
+    if (!load(GAME.starter || window.ARC_GAMES.start)) return false;
+    arrange();
+    dirty = true;
+    ST.draft.set(DRAFT, dump());
+    if (STUDENT) status("已載入本堂起始積木（未存檔）");
+    if ($("autoRun").checked && running) run();
+    return true;
+  }
+  function loadAnswer() {
+    if (!GAME.answer || !load(GAME.answer)) return false;
+    arrange();
+    dirty = true;
+    ST.draft.set(DRAFT, dump());
+    if ($("autoRun").checked && running) run();
+    return true;
+  }
+
+  /* ---- 八堂課主題工具列與任務指南 ---- */
+  if (COURSE) {
+    const sel = $("lessonSel");
+    sel.hidden = false;
+    COURSE.lessons.forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = g.id;
+      opt.textContent = `L${g.lesson} ${g.shortName}`;
+      if (g.id === GAME.id) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => {
+      const nextId = sel.value;
+      sel.value = GAME.id;
+      leave(() => {
+        const extra = (P.get("answer") === "1" ? "&answer=1" : "") + (P.get("teacher") === "1" ? "&teacher=1" : "");
+        location.href = "studio.html?c=" + nextId + extra;
+      });
+    };
+
+    const gBtn = $("guideBtn"), gPanel = $("guidePanel");
+    gBtn.hidden = false;
+    const chkKey = "arc.check." + GAME.id;
+    let checked = {};
+    try { checked = JSON.parse(localStorage.getItem(chkKey) || "{}"); } catch (e) {}
+    gPanel.innerHTML = `
+      <div class="guide-head">
+        <h3>第 ${GAME.lesson} 堂：${GAME.shortName}</h3>
+        <button type="button" class="btn small ghost" id="guideClose">收合</button>
+      </div>
+      <p class="guide-story">${GAME.story}</p>
+      <p class="guide-goal"><b>本堂目標：</b>${GAME.goal}</p>
+      <div class="guide-chips">${GAME.concepts.map((c) => `<span>${c}</span>`).join("")}</div>
+      <div class="guide-list" id="guideList"></div>
+      <div class="ctl" style="justify-content:flex-start">
+        ${VIEW ? "" : '<button type="button" class="btn small" id="starterBtn">載入本堂起始積木</button>'}
+        ${(!VIEW && TEACHER) ? '<button type="button" class="btn small amber" id="answerBtn">載入參考解答</button>' : ""}
+      </div>`;
+    const listEl = $("guideList");
+    GAME.checklist.forEach((text, i) => {
+      const row = document.createElement("label");
+      row.className = "gcheck" + (checked[i] ? " done" : "");
+      row.innerHTML = `<input type="checkbox" ${checked[i] ? "checked" : ""} /><span>${text}</span>`;
+      row.querySelector("input").onchange = (ev) => {
+        checked[i] = ev.target.checked;
+        row.classList.toggle("done", !!checked[i]);
+        try { localStorage.setItem(chkKey, JSON.stringify(checked)); } catch (e) {}
+      };
+      listEl.appendChild(row);
+    });
+    const toggleGuide = (open) => {
+      const show = open !== undefined ? open : gPanel.hidden;
+      gPanel.hidden = !show;
+      gBtn.classList.toggle("amber", show);
+    };
+    gBtn.onclick = () => toggleGuide();
+    $("guideClose").onclick = () => toggleGuide(false);
+    if ($("starterBtn")) {
+      $("starterBtn").onclick = () => modal(
+        "載入本堂起始積木",
+        `確定要用「第 ${GAME.lesson} 堂起始積木」取代目前工作區的積木嗎？（會覆蓋現在畫面上的程式）`,
+        [["載入起始積木", "amber", loadStarter], ["取消", ""]]
+      );
+    }
+    if ($("answerBtn")) {
+      $("answerBtn").onclick = () => modal(
+        "載入參考解答",
+        `確定要載入「第 ${GAME.lesson} 堂完整參考解答」嗎？`,
+        [["載入參考解答", "amber", loadAnswer], ["取消", ""]]
+      );
+    }
+  }
 
   ws.addChangeListener((e) => {
     if (e.isUiEvent || VIEW) return;
@@ -145,6 +241,11 @@
   if (VIEW) { $("cTitle").textContent = (ses.name || "同學") + " 做的「" + GAME.name + "」"; $("cText").textContent = "按「執行」開始玩，左邊是他拼的積木"; }
   else { $("cTitle").textContent = GAME.name; $("cText").textContent = GAME.desc; }
 
+  $("cv").addEventListener("pointerdown", () => {
+    const w = E.world && E.world();
+    if (w && w.modalQueue && w.modalQueue.length > 0) E.dismissModal();
+  });
+
   // 螢幕按鈕（滑鼠、觸控都可以）
   document.querySelectorAll("#pad button").forEach((b) => {
     const k = b.dataset.k; let down = false;
@@ -165,5 +266,5 @@
   window.addEventListener("resize", () => Blockly.svgResize(ws));
   if (STUDENT) status(lastSaved ? "已載入雲端作品" : "新作品", "ok");
 
-  window.__studio = { ws, run, stop, save, dump, load };
+  window.__studio = { ws, run, stop, save, dump, load, arrange, loadStarter, loadAnswer };
 })();

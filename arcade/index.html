@@ -3,56 +3,398 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1b2a" />
+  <meta name="theme-color" content="#050711" />
   <title>酷丁狐遊戲工坊</title>
   <link rel="icon" href="../icon.svg" type="image/svg+xml" />
   <style>
-    :root { --ink: #eef5ff; --muted: #9db3c8; --line: rgba(160,210,255,.18); --amber: #ffc94a; --coral: #ff6f6f; }
+    :root {
+      --bg: #050711;
+      --ink: #eef7ff;
+      --muted: #8fb4d8;
+      --line: rgba(0, 240, 255, .28);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --amber: #ffe600;
+      --coral: #ff4d6d;
+      --lime: #39ff14;
+      --card: #0b1224;
+      --deep: #060a17;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -10%, #1d3b5a, #08131e 70%); color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 48px; }
-    header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    header h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: 2px; }
-    header .back { color: var(--muted); text-decoration: none; font-size: 14px; border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
-    .lead { color: var(--muted); line-height: 1.8; margin: 10px 0 26px; font-size: 15px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
-    .card { background: #13263a; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-    .card .art { height: 150px; display: flex; align-items: center; justify-content: center; position: relative; }
-    .card .art canvas { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
-    .card .tag { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 520px at 8% -6%, rgba(0, 240, 255, .17), transparent 62%),
+        radial-gradient(850px 500px at 92% 4%, rgba(255, 42, 133, .16), transparent 60%),
+        linear-gradient(rgba(0, 240, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, .045) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0 1px, transparent 1px 3px);
+      opacity: .32;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 52px; position: relative; }
+    header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    header h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 36px);
+      letter-spacing: 3px;
+      border-left: 5px solid var(--cyan);
+      padding-left: 12px;
+      text-shadow: 0 0 14px rgba(0, 240, 255, .55), 0 0 28px rgba(255, 42, 133, .28);
+    }
+    header .back {
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      background: rgba(0, 240, 255, .55);
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+      transition: color .15s, background .15s;
+    }
+    header .back::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      z-index: -1;
+      background: #081126;
+      clip-path: polygon(6.4px 0, 100% 0, 100% calc(100% - 6.4px), calc(100% - 6.4px) 100%, 0 100%, 0 6.4px);
+    }
+    header .back:hover { background: var(--cyan); color: #ffffff; }
+    header .back:hover::before { background: #102549; }
+
+    .lead { color: var(--muted); line-height: 1.85; margin: 12px 0 28px; font-size: 15px; border-left: 2px solid rgba(255, 42, 133, .6); padding-left: 12px; }
+    .sec-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 28px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid rgba(0, 240, 255, .36);
+      box-shadow: 0 2px 10px -6px rgba(0, 240, 255, .6);
+    }
+    .sec-title h2 { margin: 0; font-size: 20px; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; }
+    .sec-title h2::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--cyan);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--cyan);
+      flex: none;
+    }
+    .sec-title span { color: var(--muted); font-size: 13px; }
+
+    /* 八堂課大型主題卡片 */
+    .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 22px; }
+    .tcard, .card {
+      position: relative;
+      background: var(--card);
+      border: 1.5px solid rgba(0, 240, 255, .42);
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(0, 240, 255, .11), inset 0 0 28px rgba(0, 240, 255, .04);
+    }
+    .tcard::before, .card::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 16px;
+      height: 16px;
+      border-top: 3px solid var(--cyan);
+      border-left: 3px solid var(--cyan);
+      filter: drop-shadow(0 0 5px rgba(0, 240, 255, .85));
+      pointer-events: none;
+      z-index: 3;
+    }
+    .tcard::after, .card::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 16px;
+      height: 16px;
+      border-bottom: 3px solid var(--pink);
+      border-right: 3px solid var(--pink);
+      filter: drop-shadow(0 0 5px rgba(255, 42, 133, .85));
+      pointer-events: none;
+      z-index: 3;
+    }
+    .tcard .hero {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 3px solid var(--accent, var(--cyan));
+      border-bottom: 1.5px solid rgba(0, 240, 255, .28);
+      overflow: hidden;
+    }
+    .tcard .hero-info { flex: 1; min-width: 0; }
+    .tcard .badge {
+      display: inline-block;
+      background: rgba(5, 7, 17, .82);
+      border: 1px solid rgba(0, 240, 255, .55);
+      color: var(--cyan);
+      padding: 4px 12px;
+      border-radius: 0;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: .5px;
+    }
+    .tcard .hero h3 { margin: 0 0 6px; font-size: 24px; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 240, 255, .32); }
+    .tcard .hero p { margin: 0; font-size: 13.5px; color: rgba(238, 247, 255, .9); line-height: 1.65; }
+    .tcard .sprites { display: flex; align-items: flex-end; gap: 10px; flex-none: 0; }
+    .tcard .sprites canvas { image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(0, 240, 255, .38)); }
+    .tcard .tbody { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .lgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ltab {
+      border: 1px solid rgba(0, 240, 255, .25);
+      border-top: 2px solid rgba(0, 240, 255, .35);
+      background: var(--deep);
+      color: var(--muted);
+      border-radius: 0;
+      padding: 7px 6px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background .15s, border-color .15s, box-shadow .15s;
+    }
+    .ltab b { font-size: 13px; color: var(--ink); letter-spacing: .5px; }
+    .ltab small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .ltab:hover { border-color: var(--cyan); background: #0d1a34; box-shadow: 0 0 10px rgba(0, 240, 255, .25); }
+    .ltab.on {
+      background: rgba(255, 230, 0, .14);
+      border-color: var(--amber);
+      border-top: 3px solid var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 12px rgba(255, 230, 0, .28);
+    }
+    .ltab.on b { color: var(--amber); }
+    .ldetail {
+      background: var(--deep);
+      border: 1px solid rgba(0, 240, 255, .28);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .ldetail-head { display: flex; align-items: center; gap: 10px; }
+    .ldetail-head canvas { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+    .ldetail-head h4 { margin: 0; font-size: 18px; letter-spacing: .5px; }
+    .lstory {
+      margin: 0;
+      font-size: 13px;
+      color: #d4e8ff;
+      line-height: 1.65;
+      background: rgba(255, 42, 133, .08);
+      border-left: 3px solid var(--pink);
+      padding: 7px 10px;
+      border-radius: 0;
+    }
+    .lgoal { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .lgoal b { color: var(--ink); }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chips span {
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, .1);
+      border: 1px solid rgba(0, 240, 255, .42);
+      padding: 3px 10px;
+      border-radius: 0;
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    }
+
+    /* 寒訓精選小遊戲卡片 */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+    .card .art {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-top: 3px solid var(--accent, var(--cyan));
+      border-bottom: 1.5px solid rgba(0, 240, 255, .28);
+      overflow: hidden;
+    }
+    .card .art canvas { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(0, 240, 255, .4)); }
+    .card .tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(5, 7, 17, .82);
+      border: 1px solid rgba(0, 240, 255, .55);
+      color: var(--cyan);
+      padding: 4px 12px;
+      border-radius: 0;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      font-size: 12px;
+      font-weight: 700;
+    }
     .card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .card h2 { margin: 0; font-size: 21px; }
+    .card h2 { margin: 0; font-size: 21px; letter-spacing: 1px; }
     .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; flex: 1; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { border: 1px solid rgba(95,225,255,.45); background: rgba(95,225,255,.12); color: var(--ink); font: 700 14px/1 inherit; font-family: inherit;
-      padding: 10px 16px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    .btn:hover { background: rgba(95,225,255,.22); }
-    .btn.amber { background: var(--amber); border-color: var(--amber); color: #2b1d00; }
-    .btn.small { padding: 7px 12px; font-size: 13px; }
-    .note { margin-top: 28px; color: var(--muted); font-size: 13px; line-height: 1.8; border-top: 1px solid var(--line); padding-top: 16px; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+      --bdr: var(--cyan);
+      --fill: #091329;
+      background: var(--bdr);
+      border: 0;
+      color: var(--ink);
+      font: 700 14px/1 inherit;
+      font-family: inherit;
+      padding: 10px 17px;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      transition: background .15s, color .15s;
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      z-index: -1;
+      background: var(--fill);
+      clip-path: polygon(8.4px 0, 100% 0, 100% calc(100% - 8.4px), calc(100% - 8.4px) 100%, 0 100%, 0 8.4px);
+      transition: background .15s;
+    }
+    .btn:hover { --bdr: #6ef7ff; --fill: #102749; color: #ffffff; }
+    .btn.amber { --bdr: #fff275; --fill: var(--amber); color: #050711; font-weight: 800; }
+    .btn.amber:hover { --bdr: #ffffff; --fill: #fff24d; color: #050711; }
+    .btn.small { padding: 8px 13px; font-size: 13px; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+    .btn.small::before { clip-path: polygon(6.4px 0, 100% 0, 100% calc(100% - 6.4px), calc(100% - 6.4px) 100%, 0 100%, 0 6.4px); }
+    .btn.ghost { --bdr: rgba(0, 240, 255, .42); --fill: #070c1c; color: var(--muted); }
+    .btn.ghost:hover { --bdr: var(--pink); --fill: rgba(255, 42, 133, .16); color: #ff9ec7; }
+    .btn.ghost.on { --bdr: var(--pink); --fill: rgba(255, 42, 133, .28); color: #ffd6e9; }
+
+    .note {
+      margin-top: 30px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      border-top: 1.5px solid rgba(0, 240, 255, .3);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .note code { color: var(--cyan); background: rgba(0, 240, 255, .1); padding: 1px 6px; border: 1px solid rgba(0, 240, 255, .3); }
+
+    .modal { position: fixed; inset: 0; background: rgba(3, 5, 14, .78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
     .modal[hidden] { display: none; }
-    .box { background: #13263a; border: 1px solid var(--line); border-radius: 16px; padding: 22px; width: min(400px, 100%); }
-    .box h3 { margin: 0 0 4px; font-size: 20px; }
+    .box {
+      position: relative;
+      background: var(--card);
+      border: 1.5px solid var(--cyan);
+      border-radius: 0;
+      padding: 24px;
+      width: min(410px, 100%);
+      box-shadow: 0 0 30px rgba(0, 240, 255, .28);
+    }
+    .box::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 14px;
+      height: 14px;
+      border-top: 3px solid var(--pink);
+      border-left: 3px solid var(--pink);
+      pointer-events: none;
+    }
+    .box::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      border-bottom: 3px solid var(--pink);
+      border-right: 3px solid var(--pink);
+      pointer-events: none;
+    }
+    .box h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: 1px; color: var(--cyan); }
     .box .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .seg { display: flex; background: #0b1a26; border-radius: 999px; padding: 4px; margin-bottom: 14px; }
-    .seg button { flex: 1; border: 0; background: transparent; color: var(--muted); font: 700 14px/1 inherit; font-family: inherit; padding: 9px; border-radius: 999px; cursor: pointer; }
-    .seg button.on { background: var(--amber); color: #2b1d00; }
+    .seg { display: flex; background: var(--deep); border: 1px solid rgba(0, 240, 255, .35); border-radius: 0; padding: 3px; margin-bottom: 14px; gap: 3px; }
+    .seg button { flex: 1; border: 0; background: transparent; color: var(--muted); font: 700 14px/1 inherit; font-family: inherit; padding: 9px; border-radius: 0; cursor: pointer; }
+    .seg button.on { background: var(--amber); color: #050711; font-weight: 800; }
     label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
-    input { width: 100%; font: 700 18px/1.2 inherit; font-family: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b1a26; color: var(--ink); }
-    input:focus { outline: 2px solid var(--amber); }
+    input {
+      width: 100%;
+      font: 700 18px/1.2 inherit;
+      font-family: inherit;
+      padding: 10px 12px;
+      border-radius: 0;
+      border: 1.5px solid rgba(0, 240, 255, .38);
+      background: var(--deep);
+      color: var(--ink);
+    }
+    input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, .4); }
     .msg { min-height: 20px; font-size: 13.5px; margin: 10px 0 4px; color: var(--coral); line-height: 1.5; }
-    .msg.ok { color: #9be7b9; }
+    .msg.ok { color: var(--lime); }
     [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      .lgrid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header><a class="back" href="../index.html">← 酷丁狐的科技實驗室</a><h1>酷丁狐遊戲工坊</h1></header>
-    <p class="lead">寒訓三個 Arcade 小遊戲的積木版：左邊拼積木，右邊馬上就能玩。<br>第一次用學號登入會建立帳號，之後輸入同一組學號和密碼，就能打開自己的遊戲繼續做；家長也可以用同一組學號密碼看作品、玩遊戲。</p>
+    <p class="lead">仿 MakeCode Arcade 積木遊戲工坊：左邊拼積木，右邊即時試玩！<br>第一次用學號登入會建立帳號，之後輸入同一組學號與密碼，就能打開自己的作品繼續做；家長也能用同一組學號密碼檢視積木與試玩遊戲。</p>
+
+    <div class="sec-title">
+      <h2>八堂課大型主題課程</h2>
+      <span>每套 8 堂課循序建構，點擊 L1～L8 切換堂次</span>
+    </div>
+    <div class="themes" id="themes"></div>
+
+    <div class="sec-title">
+      <h2>寒訓精選小遊戲</h2>
+      <span>單堂／短訓精選代表作</span>
+    </div>
     <div class="cards" id="cards"></div>
-    <div class="note" id="note"></div>
+
+    <div class="note">
+      <div id="note"></div>
+      <button type="button" class="btn small ghost" id="teacherToggle">開啟老師備課模式</button>
+    </div>
   </div>
 
   <div class="modal" id="modal" hidden>
@@ -75,30 +417,140 @@
 
   <script src="config.js"></script>
   <script src="assets.js"></script>
+  <script src="assets-courses.js"></script>
   <script src="engine.js"></script>
+  <script src="blocks.js"></script>
+  <script src="games.js"></script>
+  <script src="courses.js"></script>
   <script src="store.js"></script>
   <script>
   (function () {
     const $ = (id) => document.getElementById(id), ST = window.ArcStore, E = window.ArcEngine;
+    const Q = new URLSearchParams(location.search);
+    let teacherMode = Q.get("teacher") === "1";
+
+    function drawThumb(canvas, imgKey, scale) {
+      const im = E.img(imgKey);
+      if (!im) return;
+      canvas.width = im.w;
+      canvas.height = im.h;
+      canvas.style.width = (im.w * scale) + "px";
+      canvas.style.height = (im.h * scale) + "px";
+      canvas.getContext("2d").drawImage(im.canvas, 0, 0);
+    }
+
+    /* ---------- 八堂課大型主題卡片 ---------- */
+    const COURSES = window.ARC_COURSES || [];
+    const BOSS_ART = { star: "bossShip", quest: "slimeBoss" };
+    const selectedLesson = {};
+    const themeUpdaters = [];
+
+    const themesEl = $("themes");
+    for (const course of COURSES) {
+      selectedLesson[course.id] = 0;
+      const card = document.createElement("div");
+      card.className = "tcard";
+      card.innerHTML = `
+        <div class="hero" style="--accent:${course.color};background:linear-gradient(135deg, ${course.color}55 0%, #090e22 72%)">
+          <div class="hero-info">
+            <span class="badge">${course.grade}・8 堂課</span>
+            <h3>${course.title}</h3>
+            <p>${course.tagline}</p>
+          </div>
+          <div class="sprites">
+            <canvas class="hero-cv"></canvas>
+            <canvas class="boss-cv"></canvas>
+          </div>
+        </div>
+        <div class="tbody">
+          <div class="lgrid"></div>
+          <div class="ldetail">
+            <div class="ldetail-head">
+              <canvas class="l-cv"></canvas>
+              <h4 class="l-title"></h4>
+            </div>
+            <p class="lstory"></p>
+            <p class="lgoal"></p>
+            <div class="chips"></div>
+            <div class="row" style="margin-top:auto;padding-top:6px">
+              <button class="btn amber" data-m="stu">學生登入</button>
+              <button class="btn" data-m="par">家長看作品</button>
+              <a class="btn small" data-m="guest" style="margin-left:auto">訪客試玩</a>
+              <a class="btn small ghost" data-m="ans" hidden>預覽參考解答</a>
+            </div>
+          </div>
+        </div>`;
+      drawThumb(card.querySelector(".hero-cv"), course.hero, 3.5);
+      drawThumb(card.querySelector(".boss-cv"), BOSS_ART[course.id] || course.hero, 2);
+
+      const lgrid = card.querySelector(".lgrid");
+      course.lessons.forEach((g, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ltab";
+        btn.innerHTML = `<b>L${g.lesson}</b><small>${g.shortName}</small>`;
+        btn.onclick = () => { selectedLesson[course.id] = idx; renderLesson(); };
+        lgrid.appendChild(btn);
+      });
+
+      function renderLesson() {
+        const idx = selectedLesson[course.id];
+        const g = course.lessons[idx];
+        lgrid.querySelectorAll(".ltab").forEach((b, i) => b.classList.toggle("on", i === idx));
+        drawThumb(card.querySelector(".l-cv"), g.hero, 2);
+        card.querySelector(".l-title").textContent = g.name;
+        card.querySelector(".lstory").textContent = g.story;
+        card.querySelector(".lgoal").innerHTML = `<b>本堂目標：</b>${g.goal}`;
+        card.querySelector(".chips").innerHTML = g.concepts.map((x) => `<span>${x}</span>`).join("");
+        card.querySelector('[data-m="stu"]').onclick = () => open(g, false);
+        card.querySelector('[data-m="par"]').onclick = () => open(g, true);
+        card.querySelector('[data-m="guest"]').href = "studio.html?c=" + g.id;
+        const ansBtn = card.querySelector('[data-m="ans"]');
+        ansBtn.href = "studio.html?c=" + g.id + "&answer=1";
+        ansBtn.hidden = !teacherMode;
+      }
+
+      themeUpdaters.push(renderLesson);
+      renderLesson();
+      themesEl.appendChild(card);
+    }
+
+    /* ---------- 寒訓三個小遊戲卡片（保留原樣） ---------- */
     const GAMES = [
       { id: "low", name: "酷丁狐跑酷", grade: "低年級", color: "#ff8135", hero: "foxL", desc: "酷丁狐一直往前跑，按 A 鍵跳過小樹，撐過 30 秒就贏了！" },
       { id: "mid", name: "怪物捕手", grade: "中年級", color: "#249ca3", hero: "rabbit", desc: "灰兔在城堡房間裡追著亂跑的小石怪，30 秒內抓到越多越好！" },
       { id: "high", name: "跳台大冒險", grade: "高年級", color: "#8e2ec4", hero: "owl", desc: "貓頭鷹左右走、按 A 跳，撿寶石、踩扁史萊姆、躲開尖刺和岩漿，走到寶箱就過關！" },
     ];
     const cards = $("cards");
+    const shortUpdaters = [];
     for (const g of GAMES) {
       const c = document.createElement("div"); c.className = "card";
-      c.innerHTML = `<div class="art" style="background:linear-gradient(160deg, ${g.color}, #13263a)"><span class="tag">${g.grade}</span><canvas width="16" height="16"></canvas></div>
-        <div class="body"><h2>${g.name}</h2><p>${g.desc}</p><div class="row"><button class="btn amber" data-m="stu">學生登入</button><button class="btn" data-m="par">家長看作品</button><a class="btn small" href="studio.html?c=${g.id}" style="margin-left:auto">訪客試玩</a></div></div>`;
+      c.innerHTML = `<div class="art" style="--accent:${g.color};background:linear-gradient(160deg, ${g.color}55 0%, #090e22 76%)"><span class="tag">${g.grade}</span><canvas width="16" height="16"></canvas></div>
+        <div class="body"><h2>${g.name}</h2><p>${g.desc}</p><div class="row"><button class="btn amber" data-m="stu">學生登入</button><button class="btn" data-m="par">家長看作品</button><a class="btn small" href="studio.html?c=${g.id}" style="margin-left:auto">訪客試玩</a><a class="btn small ghost" data-m="ans" href="studio.html?c=${g.id}&answer=1" hidden>預覽參考解答</a></div></div>`;
       const im = E.img(g.hero), cv = c.querySelector("canvas"); cv.width = im.w; cv.height = im.h; cv.getContext("2d").drawImage(im.canvas, 0, 0);
       c.querySelector('[data-m="stu"]').onclick = () => open(g, false);
       c.querySelector('[data-m="par"]').onclick = () => open(g, true);
+      const ansBtn = c.querySelector('[data-m="ans"]');
+      shortUpdaters.push(() => { ansBtn.hidden = !teacherMode; });
       cards.appendChild(c);
     }
+
+    function syncTeacherMode() {
+      const btn = $("teacherToggle");
+      btn.classList.toggle("on", teacherMode);
+      btn.textContent = teacherMode ? "關閉老師備課模式" : "開啟老師備課模式";
+      themeUpdaters.forEach((fn) => fn());
+      shortUpdaters.forEach((fn) => fn());
+    }
+    $("teacherToggle").onclick = () => { teacherMode = !teacherMode; syncTeacherMode(); };
+    syncTeacherMode();
+
     $("note").innerHTML = ST.remote
-      ? "作品存在魔法科學班的雲端試算表。忘記密碼請找老師。"
+      ? "作品存在魔法科學班的雲端試算表。若新開八堂課主題無法登入存檔，請老師確認已部署新版 <code>apps-script.gs</code>。"
       : "目前是<b>本機模式</b>：作品只存在這台電腦的瀏覽器裡，換電腦就看不到（雲端存檔還沒設定）。";
 
+    /* ---------- 登入視窗 ---------- */
+    const ALL_PLAYABLE = [...GAMES, ...COURSES.flatMap((c) => c.lessons)];
     let G = null, parent = false, creating = false;
     function mode(p) {
       parent = p; creating = false; $("newBox").hidden = true; $("msg").textContent = "";
@@ -107,8 +559,11 @@
       $("go").textContent = p ? "看作品" : "進入";
     }
     function open(g, p) {
-      G = g; $("fTitle").textContent = g.grade + "「" + g.name + "」"; mode(p);
-      $("pw").value = ""; $("pw2").value = ""; $("modal").hidden = false; setTimeout(() => $("sid").focus(), 30);
+      G = g;
+      $("fTitle").textContent = g.fullName ? g.fullName : (g.grade + "「" + g.name + "」");
+      mode(p);
+      $("pw").value = ""; $("pw2").value = ""; $("modal").hidden = false;
+      setTimeout(() => $("sid").focus(), 30);
     }
     $("mStu").onclick = () => mode(false); $("mPar").onclick = () => mode(true);
     $("cancel").onclick = () => ($("modal").hidden = true);
@@ -137,9 +592,17 @@
       } finally { $("go").disabled = false; }
     };
     function enter(s) { ST.setSession(s); location.href = "studio.html?c=" + s.course; }
-    // 從編輯畫面按「登入」回來時，直接打開那個遊戲的登入框
-    const c = new URLSearchParams(location.search).get("c");
-    const g0 = GAMES.find((g) => g.id === c); if (g0) open(g0, false);
+
+    // 從編輯畫面按「登入」回來時，直接打開那個遊戲／堂次的登入框
+    const c = Q.get("c");
+    const g0 = ALL_PLAYABLE.find((g) => g.id === c);
+    if (g0) {
+      if (g0.courseId) {
+        selectedLesson[g0.courseId] = g0.lesson - 1;
+        themeUpdaters.forEach((fn) => fn());
+      }
+      open(g0, false);
+    }
   })();
   </script>
 </body>

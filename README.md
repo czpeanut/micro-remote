@@ -68,7 +68,18 @@ Web Bluetooth 目前僅部分平台支援：
 最簡單的方式是啟用 GitHub Pages（Settings → Pages → 選擇此分支 / 根目錄），
 即可取得 HTTPS 網址供手機開啟。
 
-## 機械手臂遙控頁（arm.html）與吊車遙控頁（crane.html）
+## 主題A 夾爪積木工坊（armcode.html，第三堂、第八堂，不用 MakeCode）
+
+和主題2 同一套做法：第二堂用「機械夾爪」擴展（[pxt-kdarm](https://github.com/czpeanut/pxt-kdarm)）寫夾爪程式，擴展裡藏著接收端第 3 版；第三堂開 `armcode.html?l=3`、第八堂開 `armcode.html?l=8`（加 `&easy=1` 是低年級版積木，加 `&answer=1` 載入參考解答），按「連接 micro:bit」後 micro:bit 自己重開成接收端，網頁自動連回。
+
+- 接線：S0 手臂、S1 轉台（連續旋轉伺服馬達）、S2 夾爪、P15 超音波、M1 左輪、M2 右輪。
+- 接收端第 3 版：`J<n>,<角度>` 伺服馬達、`W<n>,<速度>` 連續旋轉、`M<n>,<速度>` 馬達、`MS` 全停；斷線時自己停車。格式寫在 pxt-kdarm 的 README。
+- 控制台自己做：按「編輯按鈕」，把顏色拖到格子裡就多一個按鈕，點按鈕改名字、顏色、寬度，拖到「刪除」就刪掉。積木「當控制台按鈕〔 〕被按下／放開」「按住時（一直重複）」的下拉選單會跟著按鈕名字變。
+- 控制台和積木一起存在這台平板（localStorage），重新整理不會不見。
+- 沒有 micro:bit：右邊的「上面看／側面看」會照程式動，可以先試。
+- 第二堂下課前：`check.html?t=a` 檢查接收端是不是第 3 版；`ext.html?t=a` 一鍵複製擴展網址。
+
+## 機械手臂遙控頁（arm.html）與吊車遙控頁（crane.html，舊版課程）
 
 給「悟空機械手臂」課程用的兩個頁面，和遙控車共用同一套藍牙串口連線方式，`car.html` 不受影響。
 GitHub Pages 網址後面加 `/arm.html` 或 `/crane.html`。每個按鈕送出「英文單字 + `#`」，

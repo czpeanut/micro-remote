@@ -36,9 +36,10 @@
     <li><b>長按搜尋框 → 貼上</b>，點 <span id="card">deepsea</span> 卡片</li>
   </ol>
   <script>
-    // ext.html 是主題1 深海探險；ext.html?t=2 是主題2 第五堂飛行島（含接收端）；?t=2a 是主題2 第一～四堂低年級
+    // ext.html 是主題1 深海探險；ext.html?t=2 是主題2 第五堂飛行島（含接收端）；?t=2a 是主題2 第一～四堂低年級；?t=a 是主題A 第二堂機械夾爪（含接收端第 3 版）
     const KIND = new URLSearchParams(location.search).get("t");
-    const PACK = KIND === "2" ? { url: "https://github.com/czpeanut/pxt-kdsense", tag: "主題2 第五堂 飛行島", card: "飛行島" }
+    const PACK = KIND === "a" ? { url: "https://github.com/czpeanut/pxt-kdarm", tag: "主題A 第二堂 機械夾爪", card: "kdarm（機械夾爪）" }
+      : KIND === "2" ? { url: "https://github.com/czpeanut/pxt-kdsense", tag: "主題2 第五堂 飛行島", card: "飛行島" }
       : KIND === "2a" ? { url: "https://github.com/czpeanut/pxt-kdsound", tag: "主題2 聲音與感應", card: "聲音與感應" }
       : { url: "https://github.com/czpeanut/pxt-deepsea", tag: "主題1 深海探險", card: "deepsea" };
     const EXT = PACK.url;

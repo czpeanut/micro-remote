@@ -662,6 +662,12 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) { held.forEach((id) => release(id)); stopAll(); } });
     requestAnimationFrame(drawView);
   }
-  window.ArmCode = { start, stop, get ws() { return ws; }, code: () => code(ws), get panel() { return panel; }, press, release, hw, sens, fire, LESSON, EASY };
+  // 截圖用：一次換掉控制台和積木
+  function setState(p, xml) {
+    if (p) { panel = JSON.parse(JSON.stringify(p)); selId = null; renderPanel(); }
+    if (xml != null) { ws.clear(); Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws); }
+    refreshBtnFields();
+  }
+  window.ArmCode = { setState, setEditing: (on) => { if (editing !== !!on) $("editBtn").click(); }, select: (id) => { selId = id; renderPanel(); }, start, stop, get ws() { return ws; }, code: () => code(ws), get panel() { return panel; }, press, release, hw, sens, fire, LESSON, EASY };
   init();
 })();

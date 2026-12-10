@@ -28,13 +28,14 @@
     const res = document.getElementById("res"), next = document.getElementById("next");
     // 主題2（check.html?t=2）：第五堂下課前檢查，接收端要第 2 版（飛行島擴展）
     const T2 = /[?&]t=2/.test(location.search);
-    // 主題A（check.html?t=a）：第二堂下課前檢查，接收端要第 3 版（機械夾爪擴展）
-    const TA = /[?&]t=a/.test(location.search);
-    const TXT = TA ? { h: "第二堂下課前：檢查接收端", ln: "第二堂", ok: "第三堂、第八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開第二堂的夾爪專案（要加機械夾爪擴展）重新下載一次；或請老師幫忙。" }
+    // 主題A（check.html?t=a 第二堂、?t=a6 第六堂）：下課前檢查，接收端要第 3 版（機械夾爪擴展）
+    const TA = /[?&]t=a/.test(location.search), TA6 = /[?&]t=a6/.test(location.search);
+    const TXT = TA6 ? { h: "第六堂下課前：檢查接收端", ln: "第六堂", ok: "第七、八堂直接用這片 micro:bit 就好，不用再開 MakeCode。", bad: "請打開第六堂的專案（要加機械夾爪擴展）重新下載一次；或請老師幫忙。" }
+      : TA ? { h: "第二堂下課前：檢查接收端", ln: "第二堂", ok: "第三堂、第八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開第二堂的夾爪專案（要加機械夾爪擴展）重新下載一次；或請老師幫忙。" }
       : T2 ? { h: "第五堂下課前：檢查接收端", ln: "第五堂", ok: "第六～八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開第五堂的飛行島專案（要加飛行島擴展）重新下載一次；或請老師幫忙。" }
       : { h: "第六堂下課前：檢查接收端", ln: "第六堂", ok: "第七、八堂直接用這片 micro:bit 就好，不用再下載。", bad: "請打開老師給的「第六課 起始專案」重新寫一次並下載；或請老師幫忙。" };
     document.getElementById("h").textContent = TXT.h; document.getElementById("ln").textContent = TXT.ln; document.title = TXT.h;
-    if (TA) MBRun.configure({ need: 3, oldNote: "這片 micro:bit 裡沒有接收端", tooOld: "接收端是別的主題的（例如飛行島），不能上主題A", checkOk: "有接收端第 3 版，可以上第三、八堂" });
+    if (TA) MBRun.configure({ need: 3, oldNote: "這片 micro:bit 裡沒有接收端", tooOld: "接收端是別的主題的（例如飛行島），不能上主題A", checkOk: TA6 ? "有接收端第 3 版，可以上第七、八堂" : "有接收端第 3 版，可以上第三堂" });
     if (T2) MBRun.configure({ need: 2, oldNote: "這片 micro:bit 裡沒有接收端", tooOld: "接收端是舊版（主題1 深海探險），不能上主題2", checkOk: "有接收端第 2 版，可以上第六～八堂" });
     document.getElementById("go").onclick = () => MBRun.connect({ checkOnly: true });
     MBRun.on("state", (s, note, name) => {

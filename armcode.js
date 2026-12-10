@@ -4,17 +4,19 @@
  *  micro:bit 裡要有第二堂下載的夾爪程式（機械夾爪擴展 pxt-kdarm 內含接收端第 3 版）。
  *  程式在平板上跑；伺服馬達、馬達的指令用 J／W／M／MS 送到接收端，聲音由平板發出（藍牙連著時 micro:bit 不能播聲音）。
  *  接線：S0 手臂、S1 轉台（連續旋轉）、S2 夾爪、P15 超音波、M1 左輪、M2 右輪。
- *  網址：armcode.html?l=3|8，加 &easy=1 是低年級版積木，加 &answer=1 載入參考解答（含控制台）。
+ *  第七堂：車子照預定路線走、到定點夾取（接收端在第六堂下載的程式裡，第七堂不用開 MakeCode）。
+ *  網址：armcode.html?l=3|7|8，加 &easy=1 是低年級版積木，加 &answer=1 載入參考解答（含控制台）。
  */
 (function () {
   const $ = (id) => document.getElementById(id);
   const q = new URLSearchParams(location.search);
-  const LESSON = q.get("l") === "8" ? 8 : 3;
+  const LESSON = q.get("l") === "8" ? 8 : q.get("l") === "7" ? 7 : 3;
   const EASY = q.get("easy") === "1";
-  const CAR = LESSON === 8;
-  const COLS = 4, ROWS = CAR ? 4 : 3;
+  const CAR = LESSON >= 7;
+  const ROUTE = LESSON === 7;
+  const COLS = 4, ROWS = LESSON === 8 ? 4 : 3;
   const C = { basic: "#1E90FF", input: "#D400D4", pad: "#E8730C", arm: "#2E8B57", car: "#C0392B", led: "#5C2D91", sound: "#E63022", logic: "#00A4A6", loops: "#00AA00", vars: "#DC143C", math: "#9400D3", set: "#7F8C8D" };
-  const TITLE = CAR ? "第八堂 平板遙控吊車" : "第三堂 藍牙遙控夾爪";
+  const TITLE = LESSON === 8 ? "第八堂 平板遙控吊車" : ROUTE ? "第七堂 照路線走的吊車" : "第三堂 藍牙遙控夾爪";
 
   // ---------------- 圖示 ----------------
   const R = (...rows) => rows.join("");
@@ -365,7 +367,9 @@
 
   // ---------------- 參考解答（控制台 + 積木） ----------------
   const pb = (id, label, color, c, r, w) => ({ id, label, color, c, r, w: w || 1 });
-  const ANS_PANEL = CAR
+  const ANS_PANEL = ROUTE
+    ? { next: 4, buttons: [pb("b1", "出發", "#27ae60", 0, 0, 2), pb("b2", "停", "#e74c3c", 2, 0, 2), pb("b3", "回家", "#2980b9", 0, 1, 2)] }
+    : CAR
     ? { next: 13, buttons: [pb("b1", "前進", "#27ae60", 1, 0), pb("b2", "左", "#27ae60", 0, 1), pb("b3", "右", "#27ae60", 2, 1), pb("b4", "後退", "#27ae60", 1, 2),
         pb("b5", "抬起", "#2980b9", 3, 0), pb("b6", "放下", "#2980b9", 3, 1), pb("b7", "夾緊", "#e74c3c", 3, 2), pb("b8", "放開", "#e67e22", 3, 3),
         pb("b9", "轉台左", "#8e44ad", 0, 3), pb("b10", "轉台右", "#8e44ad", 1, 3), pb("b11", "喇叭", "#f1c40f", 2, 3), pb("b12", "停", "#7f8c8d", 1, 1)] }
@@ -373,7 +377,7 @@
         pb("b5", "夾緊", "#e74c3c", 3, 0, 1), pb("b6", "放開", "#e67e22", 3, 2, 1)] };
   const X = (inner) => `<xml xmlns="https://developers.google.com/blockly/xml">${inner}</xml>`;
   const nv = (n) => `<shadow type="math_number"><field name="NUM">${n}</field></shadow>`;
-  const chain = (...xs) => xs.filter(Boolean).reduceRight((acc, x) => acc ? x.replace(/<\/block>$/, `<next>${acc}</next></block>`) : x, "");
+  const chain = (...xs) => xs.flat().filter(Boolean).reduceRight((acc, x) => acc ? x.replace(/<\/block>$/, `<next>${acc}</next></block>`) : x, "");
   const fb = (type, fields, values) => `<block type="${type}">${Object.entries(fields || {}).map(([k, v]) => `<field name="${k}">${v}</field>`).join("")}${Object.entries(values || {}).map(([k, v]) => `<value name="${k}">${nv(v)}</value>`).join("")}</block>`;
   let ay = 20;
   const top = (type, fields, inner) => { const y = ay; ay += 40 + 46 * Math.max(1, (inner.match(/<block /g) || []).length); return `<block type="${type}" x="20" y="${y}">${Object.entries(fields).map(([k, v]) => `<field name="${k}">${v}</field>`).join("")}<statement name="DO">${inner}</statement></block>`; };
@@ -382,6 +386,21 @@
   function answers() {
     ay = 20;
     const fx = (k) => fb("snd_fx", { F: k });
+    if (ROUTE) {
+      // 路線：前進到貨物 → 夾取 → 右轉 → 前進到放貨區 → 放開 → 歡呼
+      const stopAll = EASY ? [fb("e_car", { M: "S" }), fb("e_turn", { D: "S" })] : fb("g_stop");
+      const go = (m, ms) => EASY ? fb("e_carfor", { M: m }, { MS: ms })
+        : [fb("g_motor", { N: "1" }, { V: { F: 50, B: -50, L: 0, R: 50 }[m] }), fb("g_motor", { N: "2" }, { V: { F: 50, B: -50, L: 50, R: 0 }[m] }), fb("mb_pause", {}, { MS: ms }), fb("g_stop")];
+      const grab = EASY ? fb("e_pick") : [fb("g_servo", { N: "2" }, { A: 0 }), fb("g_servo", { N: "0" }, { A: 90 }), fb("mb_pause", {}, { MS: 800 }), fb("g_servo", { N: "2" }, { A: 80 }), fb("mb_pause", {}, { MS: 600 }), fb("g_servo", { N: "0" }, { A: 45 }), fb("mb_pause", {}, { MS: 800 })];
+      const drop = EASY ? [fb("e_lift", { P: "D" }), fb("mb_pause", {}, { MS: 800 }), fb("e_grip", { G: "O" })] : [fb("g_servo", { N: "0" }, { A: 90 }), fb("mb_pause", {}, { MS: 800 }), fb("g_servo", { N: "2" }, { A: 0 })];
+      const parts = [
+        top("ac_start", {}, chain(EASY ? fb("e_lift", { P: "U" }) : fb("g_servo", { N: "0" }, { A: 45 }), fb("mb_icon", { I: "North" }))),
+        on("b1", "down", chain(go("F", 1500), grab, go("R", 700), go("F", 1000), drop, fx("cheer"))),
+        on("b2", "down", chain(stopAll)),
+        on("b3", "down", chain(go("B", 1000), go("L", 700), go("B", 1500))),
+      ];
+      return X(parts.join(""));
+    }
     if (EASY) {
       const arm = [
         top("ac_start", {}, chain(fb("e_setlift", {}, { U: 45, D: 90 }), fb("e_lift", { P: "D" }), fb("e_grip", { G: "O" }), fb("mb_icon", { I: "Happy" }))),
@@ -504,7 +523,7 @@
   }
 
   // ================= 模擬圖（上面看、側面看） =================
-  const sim = { s0: 90, s2: 0, yaw: 0, x: 165, y: 200, h: 0 };
+  const sim = { s0: 90, s2: 0, yaw: 0, x: 165, y: ROUTE ? 290 : 200, h: 0 };
   let lastT = performance.now();
   function elevOf(a) { return Math.max(-30, Math.min(150, 60 - (a - 45) * (75 / 45))); }
   function spreadOf(a) { return Math.max(-5, Math.min(45, 35 * (1 - a / 80))); }
@@ -522,6 +541,13 @@
     g.clearRect(0, 0, 640, 360);
     g.fillStyle = "#0a1c2b"; g.fillRect(0, 0, 320, 360); g.fillStyle = "#08182a"; g.fillRect(320, 0, 320, 360);
     g.fillStyle = "#9db3c8"; g.font = "700 20px sans-serif"; g.fillText("上面看", 12, 28); g.fillText("側面看", 332, 28);
+    // 第七堂的場地：出發區、貨物、放貨區
+    if (ROUTE) {
+      g.strokeStyle = "#5fe1ff"; g.lineWidth = 2; g.setLineDash([6, 5]); g.strokeRect(120, 240, 90, 100); g.setLineDash([]);
+      g.fillStyle = "#c0392b"; g.fillRect(150, 70, 30, 30);
+      g.fillStyle = "rgba(62,230,154,.25)"; g.fillRect(230, 40, 80, 80);
+      g.fillStyle = "#9db3c8"; g.font = "700 15px sans-serif"; g.fillText("出發", 147, 335); g.fillText("貨物", 150, 118); g.fillText("放貨區", 247, 136);
+    }
     // 上面看
     const elev = elevOf(sim.s0), spread = spreadOf(sim.s2);
     const reach = 40 + 90 * Math.max(0.15, Math.cos((elev * Math.PI) / 180));
@@ -567,9 +593,9 @@
     else if (k === "F" && !/[:,]J(,|$)/.test(p)) { $("mbState").textContent = "這片 micro:bit 的接收端不是機械夾爪的：請用第二堂的夾爪專案重新下載一次"; $("mbState").className = "mbstate bad"; }
   });
   MBRun.configure({ need: 3, setup: [],
-    oldNote: "這片 micro:bit 裡沒有接收端：請用第二堂的夾爪專案（加了機械夾爪擴展）重新下載一次",
-    tooOld: "這片 micro:bit 的接收端是別的主題的（例如飛行島）：請用第二堂的夾爪專案重新下載一次",
-    checkOk: "有接收端，可以上第三、八堂", byeNote: "micro:bit 已回到第二堂自己寫的程式" });
+    oldNote: CAR ? "這片 micro:bit 裡沒有接收端：請用第六堂的專案（加了機械夾爪擴展）重新下載一次" : "這片 micro:bit 裡沒有接收端：請用第二堂的夾爪專案（加了機械夾爪擴展）重新下載一次",
+    tooOld: "這片 micro:bit 的接收端是別的主題的（例如飛行島）：請用" + (CAR ? "第六堂的專案" : "第二堂的夾爪專案") + "重新下載一次",
+    checkOk: "有接收端第 3 版", byeNote: "micro:bit 已回到自己寫的程式" });
   const STEPS = { off: 1, wait: 1, old: 1, switching: 2, reconnect: 2, ready: 3 };
   MBRun.on("state", (s, note, name) => {
     $("mbState").textContent = s === "ready" ? `已就緒（${name || "micro:bit"}）` : note || "未連接";
@@ -628,6 +654,7 @@
     document.querySelectorAll("[data-btn]").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); fire("mb:" + b.dataset.btn); }));
     $("simSonar").oninput = (e) => { sens.sonar = Number(e.target.value); $("simSonarV").textContent = sens.sonar; };
     $("resetBtn").onclick = () => { if (confirm("清掉現在的積木，重新開始？（控制台的按鈕會留著）")) { ws.clear(); load(START_XML); } };
+    if (CAR) $("tipPre").innerHTML = "<b>上課前：</b>micro:bit 裡要有第六堂下載的程式（加了機械夾爪擴展，內含接收端），第七、八堂都不用再開 MakeCode。";
     $("title").textContent = TITLE + (EASY ? "（低年級）" : "");
     document.title = TITLE + " 積木工坊";
     $("bigBtn").onclick = () => { document.body.classList.toggle("big"); $("bigBtn").textContent = document.body.classList.contains("big") ? "縮小控制台" : "放大控制台"; setTimeout(() => Blockly.svgResize(ws), 50); };

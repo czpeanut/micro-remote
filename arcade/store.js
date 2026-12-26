@@ -5,7 +5,9 @@
  *  沒設定：存在這台電腦的瀏覽器（localStorage），換電腦就看不到
  */
 window.ArcStore = (function () {
-  const API = (window.ARC_CONFIG && window.ARC_CONFIG.api) || "";
+  const CFG = window.ARC_CONFIG || {};
+  const SB = CFG.supabaseUrl && CFG.supabaseKey ? { url: CFG.supabaseUrl.replace(/\/$/, ""), key: CFG.supabaseKey } : null;
+  const API = SB ? "" : CFG.api || "";
   const SKEY = "arc.session";
   const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
   async function sha(s) {
@@ -43,7 +45,28 @@ window.ArcStore = (function () {
     }
     return { ok: false, err: "不認得的動作" };
   }
-  const send = (req) => (API ? remote(req) : local(req));
+  // Supabase：呼叫 arcade_login / arcade_save 兩個資料庫函式（見 supabase.sql），每個學生各存各的列，不用排隊
+  async function supa(req) {
+    const fn = req.action === "login" ? "arcade_login" : req.action === "save" ? "arcade_save" : "";
+    if (!fn) return { ok: false, err: "不認得的動作" };
+    const body = req.action === "login"
+      ? { p_course: req.course, p_sid: req.sid, p_pw: req.pw, p_create: !!req.create, p_name: req.name || "" }
+      : { p_course: req.course, p_sid: req.sid, p_pw: req.pw, p_data: req.data || "" };
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch(`${SB.url}/rest/v1/rpc/${fn}`, {
+          method: "POST",
+          headers: Object.assign({ apikey: SB.key, "Content-Type": "application/json" }, SB.key.startsWith("eyJ") ? { Authorization: "Bearer " + SB.key } : {}),   // 新版 sb_publishable_ 金鑰只放 apikey
+          body: JSON.stringify(body),
+        });
+        if (r.ok) return await r.json();
+        if (r.status < 500) return { ok: false, err: "存檔服務設定有誤（" + r.status + "），請通知老師" };
+      } catch (e) { /* 網路斷線：再試一次 */ }
+      await new Promise((ok) => setTimeout(ok, 800));
+    }
+    return { ok: false, err: "連不上存檔伺服器，請檢查網路" };
+  }
+  const send = (req) => (SB ? supa(req) : API ? remote(req) : local(req));
   function check(course, sid, pw) {
     if (!/^[a-z][a-z0-9_-]{1,19}$/.test(course)) return "沒有這個課程";
     if (!sid) return "請輸入學號";
@@ -52,7 +75,8 @@ window.ArcStore = (function () {
     return "";
   }
   return {
-    remote: !!API,
+    remote: !!(SB || API),
+    backend: SB ? "supabase" : API ? "sheet" : "local",
     check,
     login: (course, sid, pw, opt) => send({ action: "login", course, sid, pw, create: !!(opt && opt.create), name: (opt && opt.name) || "" }),
     save: (ses, data) => send({ action: "save", course: ses.course, sid: ses.sid, pw: ses.pw, data }),

@@ -184,14 +184,17 @@
     if (e.isUiEvent || VIEW) return;
     if (e.type === Blockly.Events.FINISHED_LOADING) return;
     dirty = true;
-    clearTimeout(saveT); saveT = setTimeout(autosave, 4000);
+    // 雲端自動存檔：停手 40～60 秒才送一次（全班同時拖積木時，試算表後端才不會塞車）；本機草稿每次都存
+    clearTimeout(saveT); saveT = setTimeout(autosave, 40000 + Math.random() * 20000);
     ST.draft.set(DRAFT, dump());
     if (STUDENT) status("尚未存檔");
     if ($("autoRun").checked && running) { clearTimeout(runT); runT = setTimeout(run, 700); }
   });
 
   // ---- 存檔 ----
+  let inflight = false;
   async function save(manual) {
+    if (inflight && !manual) return false;
     const data = dump();
     if (!STUDENT) {
       ST.draft.set(DRAFT, data);
@@ -200,7 +203,8 @@
     }
     if (data === lastSaved && !manual) { dirty = false; status("已存檔", "ok"); return true; }
     status("存檔中…");
-    const r = await ST.save(ses, data);
+    inflight = true; let r;
+    try { r = await ST.save(ses, data); } finally { inflight = false; }
     if (r && r.ok) {
       lastSaved = data; dirty = false; ses.data = data; ST.setSession(ses);
       const t = new Date(); status(`已存檔 ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`, "ok"); return true;
